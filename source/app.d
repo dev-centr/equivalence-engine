@@ -293,11 +293,11 @@ int main(string[] args) {
         writeln("Migration path: ", fromVer, " -> ", toVer);
         string currentVer = fromVer;
         foreach (f; ruleFiles) {
-            auto base = baseName(f, ".sdl");
+            auto base = stripRuleExt(baseName(f));
             auto rb = base.split("-");
             if (rb.length == 2) {
                 if (currentVer != rb[0]) {
-                    writeln(" - Version ", currentVer, " recognized; mapping to ", rb[0], "-", rb[1], ".sdl via aliasing");
+                    writeln(" - Version ", currentVer, " recognized; mapping to ", rb[0], "-", rb[1], " via aliasing");
                 }
                 writeln(" - Applying rules from: ", f);
                 currentVer = rb[1];

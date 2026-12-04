@@ -19,6 +19,8 @@ The README contents list now sits under the header inside the expander.
 
 ### Changed
 
+- Migration progress names the edge by its version pair. The file may be KDL, JSON5, JSON, or SDL.
+- CI clones `kdl-d` and `json5-dlang` beside the `libequivalence` checkout.
 - Local/CI builds take `libequivalence` from a sibling `../libequivalence` checkout so catalog `format` / `listCliInstalls` stay in sync.
 - Docs builds now declare the Lunr extension required by the Antora playbook.
 

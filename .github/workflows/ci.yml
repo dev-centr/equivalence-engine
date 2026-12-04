@@ -25,6 +25,14 @@ jobs:
         repository: dev-centr/libequivalence
         path: libequivalence
 
+    - name: Sibling parsers
+      shell: bash
+      run: |
+        root="${GITHUB_WORKSPACE}/../dlang-supplemental"
+        mkdir -p "$root"
+        git clone --depth 1 https://github.com/dlang-supplemental/kdl-d.git "$root/kdl-d"
+        git clone --depth 1 https://github.com/dlang-supplemental/json5-dlang.git "$root/json5-dlang"
+
     - name: Set up D
       uses: dlang-community/setup-dlang@v2
       with:

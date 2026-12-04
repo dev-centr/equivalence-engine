@@ -1,6 +1,8 @@
 {
 	"fileVersion": 1,
 	"versions": {
+		"json5-dlang": {"path":"../../dlang-supplemental/json5-dlang"},
+		"kdl": {"path":"../../dlang-supplemental/kdl-d"},
 		"libequivalence": {"path":"../libequivalence"},
 		"repo-get": "0.2.1",
 		"sdlang-d": "0.10.6",
