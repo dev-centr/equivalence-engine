@@ -1,16 +1,18 @@
 = Equivalence Engine migration (dev-centr)
+:hide-page:
+:navtree-parent: changelog.adoc
 
 This repository is the **canonical home** for the Equivalence Adaptation Ecosystem, moved from the former `AMDphreak/equivalence-engine` (and related `evolution-rules-*`) repositories.
 
 == Ecosystem (dev-centr org)
 
-* link:https://github.com/dev-centr/equivalence-engine[equivalence-engine] — Core CLI (`code`, `filesystem`, `cli`)
+* link:https://github.com/dev-centr/equivalence-engine[equivalence-engine] — Core CLI (`code`, `filesystem`, `cli`) and integrated GitHub Action
 * link:https://github.com/dev-centr/libequivalence[libequivalence] — D library
 * link:https://github.com/dev-centr/equivalence-rules-code[equivalence-rules-code] — Code migration rules
 * link:https://github.com/dev-centr/equivalence-rules-filesystem[equivalence-rules-filesystem] — Filesystem path intents
 * link:https://github.com/dev-centr/equivalence-rules-cli[equivalence-rules-cli] — CLI tool install catalog (DevCentr)
 
-== New: `cli` domain
+== `cli` domain
 
 Resolves cross-platform install commands for DevCentr:
 

@@ -9,7 +9,7 @@ You can install the engine on Windows via the official Windows Package Manager (
 
 [source,powershell]
 ----
-winget install AMDphreak.EquivalenceEngine
+winget install dev-centr.EquivalenceEngine
 ----
 
 This installs `equivalence-engine.exe` and adds it automatically to your user `PATH`.
@@ -20,7 +20,7 @@ For Apple macOS and Linux workstations, we provide a **Homebrew** tap:
 
 [source,bash]
 ----
-brew tap AMDphreak/homebrew-tap
+brew tap dev-centr/tap
 brew install equivalence-engine
 ----
 

@@ -1,0 +1,64 @@
+= Changelog
+:navtitle: Changelog
+:toclevels: 3
+:page-audience: Maintainers (and readers tracking ships)
+
+== 2026-12-18
+
+=== Merge GitHub Action and clean repository artifacts
+
+* Merged `dev-centr/equivalence-engine-action` into the root `action.yml` (`uses: dev-centr/equivalence-engine@v1`), downloading prebuilt release binaries when available and falling back to source builds with sibling KDL/JSON5 parsers.
+* Folded GitHub Action docs into xref:github-action.adoc[GitHub Action CI/CD Integration] and updated release workflows (`v*.*.*` tag filter, sibling parser checkouts, `dev-centr.EquivalenceEngine` Winget ID, and `dev-centr/homebrew-tap`).
+* Migrated the changelog and historical notes (`MIGRATION.adoc`, `walkthrough.md`) into Antora under `docs/modules/equivalence-engine/pages/`, removed obsolete `supplemental-ui-overrides/` and pre-rename `evolution-engine` build artifacts, and left a short root `CHANGELOG.adoc` stub.
+
+== 2026-11-29
+
+=== Rename OpenShellOrg references and KDL edge naming
+
+* Updated remaining OpenShellOrg references to FreeCLI.
+* Named migration edges by their version pair across KDL, JSON5, JSON, and SDL rule files, and cloned sibling `kdl-d` and `json5-dlang` parsers in CI.
+
+== 2026-11-15
+
+=== Collapse README table of contents
+
+* Placed the README contents list under the header inside the `<details>` expander.
+
+== 2026-09-17
+
+=== Publish under Dev-Centr docs hub
+
+* Retired the standalone GitHub Pages Antora site (`dev-centr.github.io/equivalence-engine`) and published docs under `https://docs.devcentr.org/tools/equivalence-engine/`.
+* Added Host Awareness documentation (CI-time probe baking; CLI domain catalog) and synced canonical PlayTime diagrams with provenance checks.
+
+== 2026-07-26
+
+=== Use DUB registry repo-get dependency (v1.3.3)
+
+* Switched `repo-get` dependency in `dub.sdl` from a git commit pin to DUB registry `~>0.2.1`.
+
+== 2026-04-10
+
+=== Rename to Equivalence Engine (v1.3.2)
+
+* Renamed branding, binary outputs, Homebrew formula, and Winget identifier from Evolution Engine to **Equivalence Engine**.
+* Published `libequivalence` (`v1.0.0`) as a separate library repository.
+* Detail: xref:changelog-details/2026-04-10 - rename-to-equivalence-engine.adoc[Rename to Equivalence Engine].
+
+== 2026-03-27
+
+=== Clarify Winget publishing job (v1.1.1)
+
+* Renamed the `publish-pkg` GitHub Actions job from `Publish Packages` to `Publish Winget Package` alongside `Publish Homebrew`.
+* Detail: xref:changelog-details/2026-03-27 - clarify-winget-publishing-job.adoc[Clarify Winget publishing job].
+
+== 2026-03-21
+
+=== Rewrite in D and initial release (v1.0.0 - v1.1.0)
+
+* Rewrote the initial Python `qt-upgrader` prototype in D for native performance, SDL ruleset traversal, and CLI support.
+
+== History and reports
+
+* 2026-07-24 — xref:changelog-details/history/2026-07-24-org-migration.adoc[Equivalence Engine migration to dev-centr] — record of transferring the ecosystem from `AMDphreak` to `dev-centr`.
+* 2026-04-10 — xref:changelog-details/history/2026-04-10-walkthrough.adoc[Equivalence Engine architecture walkthrough] — original design and verification walkthrough.

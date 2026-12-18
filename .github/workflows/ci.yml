@@ -3,7 +3,7 @@ name: CI
 on:
   push:
     branches: [ main ]
-    tags: [ 'v*' ]
+    tags: [ 'v*.*.*' ]
   pull_request:
     branches: [ main ]
 
@@ -51,3 +51,25 @@ jobs:
         echo "OLD" > test_file.txt
         dub run -- --path test_file.txt --rules-dir rules/test --from 1.0 --to 2.0 --in-place
         grep "NEW" test_file.txt
+
+  action-smoke:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Create sample fixture
+      run: |
+        mkdir -p _fixture
+        printf "from PyQt5.QtWidgets import QApplication\n" > _fixture/app.py
+    - name: Run local composite action
+      uses: ./
+      with:
+        path: _fixture
+        engine-version: ${{ github.sha }}
+        rules-repo: dev-centr/equivalence-rules-code
+        rules-version: main
+        library: python/PyQt
+        from: '5.15'
+        to: '6.0'
+        out-dir: _out
+    - name: Verify adapted output
+      run: grep "PyQt6" _out/app.py

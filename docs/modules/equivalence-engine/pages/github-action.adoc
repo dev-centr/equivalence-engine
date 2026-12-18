@@ -1,0 +1,98 @@
+= GitHub Action CI/CD Integration
+:navtitle: GitHub Action
+
+The **Equivalence Engine** repository exposes a root composite GitHub Action (`uses: dev-centr/equivalence-engine@v1`) so you can run source code and filesystem path adaptations directly inside GitHub Actions workflows without maintaining a separate action repository.
+
+== Recommended CI Pipeline Pattern (Fully Pinned)
+
+To ensure deterministic and repeatable builds, pin:
+
+1. The **action ref** (for example `@v1` or `@v1.4.0`).
+2. The **`engine-version`** parameter (matching the release binary tag to download, or a git ref for source builds).
+3. The **`rules-version`** parameter (the ruleset release ref).
+
+[source,yaml]
+----
+- name: Adapt code
+  uses: dev-centr/equivalence-engine@v1
+  with:
+    engine-version: v1.4.0
+    rules-repo: dev-centr/equivalence-rules-code
+    rules-version: v1.0.0
+    from: '5.15'
+    to: '6.0'
+    library: 'python/PyQt'
+    in-place: 'true'
+----
+
+== Action Parameters (Inputs)
+
+[cols="1m,2,1"]
+|===
+| Parameter | Description | Default
+
+| path
+| Subdirectory containing the source code files to adapt.
+| `.`
+
+| engine-repo
+| The GitHub repository of the CLI engine.
+| `dev-centr/equivalence-engine`
+
+| engine-version
+| Release tag (downloads prebuilt binary) or git ref/SHA (falls back to building from source).
+| `v1.4.0`
+
+| rules-repo
+| The GitHub repository of the migration ruleset.
+| `dev-centr/equivalence-rules-code`
+
+| rules-version
+| Git ref/tag of the rules repository to pull from.
+| `v1.0.0`
+
+| rules-dir
+| Path to rules within `rules-repo`, or an HTTP(S) archive/rules URL.
+| `rules`
+
+| library
+| Sub-path within the rules repo defining the library (e.g., `python/PyQt`).
+| `""`
+
+| from
+| Starting version boundary to migrate from.
+| *(Required)*
+
+| to
+| Target version boundary to migrate to.
+| *(Required)*
+
+| in-place
+| Overwrite matches directly in-place (`true` or `false`).
+| `true`
+
+| out-dir
+| Output directory to write adapted files to (if not in-place).
+| `""`
+
+| extensions
+| Comma-separated list of file extensions to scan.
+| `.py,.cpp,.h,.js,.ts,.astro`
+|===
+
+== Dual-Release Output
+
+To keep both original and adapted code, set `out-dir` instead of `in-place`:
+
+[source,yaml]
+----
+- name: Generate PyQt6 Compatible Distribution
+  uses: dev-centr/equivalence-engine@v1
+  with:
+    engine-version: v1.4.0
+    rules-version: v1.0.0
+    from: '5.15'
+    to: '6.0'
+    library: 'python/PyQt'
+    out-dir: 'dist/qt6'
+----

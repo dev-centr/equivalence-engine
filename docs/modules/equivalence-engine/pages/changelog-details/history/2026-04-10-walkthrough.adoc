@@ -1,0 +1,31 @@
+= Walkthrough — Equivalence Engine
+:hide-page:
+:navtree-parent: changelog.adoc
+
+Historical design walkthrough from the initial D rewrite.
+
+The `equivalence-engine` binary is a multi-domain adaptation toolkit handling source code migrations, filesystem equivalence mapping, and CLI install catalogs with a non-destructive dry-run default.
+
+== Safety First: Non-Destructive by Default
+
+[source,powershell]
+----
+# Dry-run: prints what would happen without modifying files
+equivalence-engine --path ./src --rules-dir ./rules/qt --from 5.15 --to 6.0
+----
+
+* `--in-place` (`-i`): Overwrite files in the source directory.
+* `--out-dir` (`-o`): Write transformed files to a separate directory (preferred for CI).
+
+== Domains
+
+* `code` (default): Migrates source code between library versions (consolidating the former `qt-upgrader`).
+* `filesystem`: Intent-based mapping across OS/distro hierarchies (e.g., `lib_dir` via `context.sdl` / `context.kdl` fallback).
+* `cli`: Resolves cross-platform tool installation commands.
+
+== Verification Summary (2026-04-10)
+
+* [x] **Dry-run default:** Confirmed the engine does not modify files without `-i` or `-o`.
+* [x] **Output Redirect:** Confirmed `--out-dir` reconstructs the tree in the target folder.
+* [x] **Filesystem Fallback:** Confirmed `lib_dir` resolves up the distro hierarchy.
+* [x] **Qt Migration:** Confirmed `PyQt5` to `PyQt6` rules apply cleanly.

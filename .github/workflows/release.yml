@@ -3,7 +3,7 @@ name: release
 on:
   push:
     tags:
-      - 'v*'
+      - 'v*.*.*'
 
 jobs:
   build:
@@ -20,6 +20,13 @@ jobs:
         with:
           repository: dev-centr/libequivalence
           path: libequivalence
+      - name: Sibling parsers
+        shell: bash
+        run: |
+          root="${GITHUB_WORKSPACE}/../dlang-supplemental"
+          mkdir -p "$root"
+          git clone --depth 1 https://github.com/dlang-supplemental/kdl-d.git "$root/kdl-d"
+          git clone --depth 1 https://github.com/dlang-supplemental/json5-dlang.git "$root/json5-dlang"
       - uses: dlang-community/setup-dlang@v2
         with:
           compiler: ldc-latest
@@ -72,7 +79,7 @@ jobs:
       - name: Winget Releaser
         uses: vedantmgoyal9/winget-releaser@v2
         with:
-          identifier: AMDphreak.EquivalenceEngine
+          identifier: dev-centr.EquivalenceEngine
           token: ${{ secrets.WINGET_TOKEN }}
 
   publish-homebrew:
@@ -86,7 +93,7 @@ jobs:
         uses: mislav/bump-homebrew-formula-action@v4
         with:
           formula-name: equivalence-engine
-          homebrew-tap: AMDphreak/homebrew-tap
+          homebrew-tap: dev-centr/homebrew-tap
           download-url: https://github.com/dev-centr/equivalence-engine/releases/download/${{ github.ref_name }}/equivalence-engine-macos-latest
           commit-message: |
             equivalence-engine ${{ github.ref_name }}

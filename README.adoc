@@ -64,11 +64,11 @@ toc::[]
 
 The core engine for the Equivalence Adaptation Ecosystem, maintained by link:https://github.com/dev-centr[dev-centr].
 
-**Moved from** `AMDphreak/equivalence-engine` — see link:MIGRATION.adoc[MIGRATION.adoc].
+**Moved from** `AMDphreak/equivalence-engine` — see xref:docs/modules/equivalence-engine/pages/changelog-details/history/2026-07-24-org-migration.adoc[migration notes] (link:https://docs.devcentr.org/tools/equivalence-engine/changelog-details/history/2026-07-24-org-migration/[published]).
 
 === Ecosystem
 
-* link:https://github.com/dev-centr/equivalence-engine[equivalence-engine] — Core CLI (`code`, `filesystem`, `cli` domains)
+* link:https://github.com/dev-centr/equivalence-engine[equivalence-engine] — Core CLI (`code`, `filesystem`, `cli` domains) and integrated GitHub Action (`uses: dev-centr/equivalence-engine@v1`)
 * link:https://github.com/dev-centr/equivalence-rules-cli[equivalence-rules-cli] — Cross-platform CLI tool install profiles for DevCentr
 * link:https://github.com/dev-centr/equivalence-rules-code[equivalence-rules-code] — Code migration rules
 * link:https://github.com/dev-centr/equivalence-rules-filesystem[equivalence-rules-filesystem] — Filesystem path intents
@@ -111,6 +111,10 @@ equivalence-engine --domain cli \
 Prefer immutable Nix installs by default; pass `--prefer-mutable` to favor winget/brew/apt.
 
 link:#readme-top[back to top]
+
+== Changelog
+
+See the published changelog at https://docs.devcentr.org/tools/equivalence-engine/changelog/ (source: link:docs/modules/equivalence-engine/pages/changelog.adoc[changelog.adoc]).
 
 == Contact
 

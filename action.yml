@@ -1,0 +1,167 @@
+name: 'Equivalence Engine'
+description: 'Run Equivalence Engine code and filesystem adaptation rulesets in GitHub Actions'
+
+inputs:
+  path:
+    description: 'Path to the code to adapt'
+    required: true
+    default: '.'
+  engine-repo:
+    description: 'Repository containing the Equivalence Engine'
+    required: false
+    default: 'dev-centr/equivalence-engine'
+  engine-version:
+    description: 'Engine git ref to use (release tag, branch, or SHA). Pin in workflows for reproducible CI.'
+    required: false
+    default: 'v1.4.0'
+  rules-repo:
+    description: 'Repository containing the ruleset'
+    required: true
+    default: 'dev-centr/equivalence-rules-code'
+  rules-version:
+    description: 'Ruleset git ref (tag, branch, or SHA). Pin alongside engine-version.'
+    required: false
+    default: 'v1.0.0'
+  rules-dir:
+    description: 'Path to the rules directory within the rules-repo (or URL/Archive)'
+    required: false
+    default: 'rules'
+  library:
+    description: 'Library/Binding subpath (e.g., python/PyQt)'
+    required: false
+    default: ''
+  from:
+    description: 'Starting version'
+    required: true
+  to:
+    description: 'Target version'
+    required: true
+  extensions:
+    description: 'File extensions to process'
+    required: false
+    default: '.py,.cpp,.h,.js,.ts,.astro'
+  in-place:
+    description: 'Modify files in-place? (default: true)'
+    required: false
+    default: 'true'
+  out-dir:
+    description: 'Output directory for transformed files (disables in-place if set)'
+    required: false
+    default: ''
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Download prebuilt engine binary (if tagged release exists)
+      id: fetch-bin
+      shell: bash
+      env:
+        ENGINE_REPO: ${{ inputs.engine-repo }}
+        ENGINE_VERSION: ${{ inputs.engine-version }}
+      run: |
+        mkdir -p "${RUNNER_TEMP}/eq-engine"
+        case "${RUNNER_OS}" in
+          Linux)
+            ASSET="equivalence-engine-ubuntu-latest"
+            BIN="${RUNNER_TEMP}/eq-engine/equivalence-engine"
+            ;;
+          macOS)
+            ASSET="equivalence-engine-macos-latest"
+            BIN="${RUNNER_TEMP}/eq-engine/equivalence-engine"
+            ;;
+          Windows)
+            ASSET="equivalence-engine-windows-latest.exe"
+            BIN="${RUNNER_TEMP}/eq-engine/equivalence-engine.exe"
+            ;;
+          *)
+            echo "hit=false" >> "${GITHUB_OUTPUT}"
+            exit 0
+            ;;
+        esac
+        URL="https://github.com/${ENGINE_REPO}/releases/download/${ENGINE_VERSION}/${ASSET}"
+        if curl -fsSL -o "${BIN}" "${URL}"; then
+          chmod +x "${BIN}" || true
+          echo "hit=true" >> "${GITHUB_OUTPUT}"
+          echo "bin=${BIN}" >> "${GITHUB_OUTPUT}"
+        else
+          echo "hit=false" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Setup D compiler (fallback source build)
+      if: steps.fetch-bin.outputs.hit != 'true'
+      uses: dlang-community/setup-dlang@v2
+      with:
+        compiler: ldc-latest
+
+    - name: Checkout engine source (fallback)
+      if: steps.fetch-bin.outputs.hit != 'true'
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ inputs.engine-repo }}
+        ref: ${{ inputs.engine-version }}
+        path: _eq_build/dev-centr/equivalence-engine
+
+    - name: Checkout libequivalence (fallback)
+      if: steps.fetch-bin.outputs.hit != 'true'
+      uses: actions/checkout@v7
+      with:
+        repository: dev-centr/libequivalence
+        path: _eq_build/dev-centr/libequivalence
+
+    - name: Build engine from source (fallback)
+      if: steps.fetch-bin.outputs.hit != 'true'
+      id: build-bin
+      shell: bash
+      run: |
+        mkdir -p _eq_build/dlang-supplemental
+        git clone --depth 1 https://github.com/dlang-supplemental/kdl-d.git _eq_build/dlang-supplemental/kdl-d
+        git clone --depth 1 https://github.com/dlang-supplemental/json5-dlang.git _eq_build/dlang-supplemental/json5-dlang
+        cd _eq_build/dev-centr/equivalence-engine
+        dub build -b release
+        if [ "${RUNNER_OS}" = "Windows" ]; then
+          cp bin/equivalence-engine.exe "${RUNNER_TEMP}/eq-engine/equivalence-engine.exe"
+          echo "bin=${RUNNER_TEMP}/eq-engine/equivalence-engine.exe" >> "${GITHUB_OUTPUT}"
+        else
+          cp bin/equivalence-engine "${RUNNER_TEMP}/eq-engine/equivalence-engine"
+          chmod +x "${RUNNER_TEMP}/eq-engine/equivalence-engine"
+          echo "bin=${RUNNER_TEMP}/eq-engine/equivalence-engine" >> "${GITHUB_OUTPUT}"
+        fi
+
+    - name: Checkout ruleset
+      if: "!startsWith(inputs.rules-dir, 'http')"
+      uses: actions/checkout@v7
+      with:
+        repository: ${{ inputs.rules-repo }}
+        ref: ${{ inputs.rules-version }}
+        path: _eq_rules
+
+    - name: Run Equivalence Engine
+      shell: bash
+      env:
+        EQ_BIN: ${{ steps.fetch-bin.outputs.hit == 'true' && steps.fetch-bin.outputs.bin || steps.build-bin.outputs.bin }}
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_RULES_DIR: ${{ inputs.rules-dir }}
+        INPUT_FROM: ${{ inputs.from }}
+        INPUT_TO: ${{ inputs.to }}
+        INPUT_EXTENSIONS: ${{ inputs.extensions }}
+        INPUT_LIBRARY: ${{ inputs.library }}
+        INPUT_IN_PLACE: ${{ inputs.in-place }}
+        INPUT_OUT_DIR: ${{ inputs.out-dir }}
+      run: |
+        ARGS=(--path "${INPUT_PATH}")
+        if [[ "${INPUT_RULES_DIR}" == http* ]]; then
+          ARGS+=(--rules-dir "${INPUT_RULES_DIR}")
+        else
+          ARGS+=(--rules-dir "_eq_rules/${INPUT_RULES_DIR}")
+        fi
+        ARGS+=(--from "${INPUT_FROM}" --to "${INPUT_TO}" --extensions "${INPUT_EXTENSIONS}")
+        if [ -n "${INPUT_LIBRARY}" ]; then
+          ARGS+=(--library "${INPUT_LIBRARY}")
+        fi
+        if [ -n "${INPUT_OUT_DIR}" ]; then
+          ARGS+=(--out-dir "${INPUT_OUT_DIR}")
+        elif [ "${INPUT_IN_PLACE}" = "true" ]; then
+          ARGS+=(--in-place)
+        fi
+        "${EQ_BIN}" "${ARGS[@]}"
+        rm -rf _eq_build _eq_rules

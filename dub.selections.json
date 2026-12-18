@@ -6,6 +6,7 @@
 		"libequivalence": {"path":"../libequivalence"},
 		"repo-get": "0.2.1",
 		"sdlang-d": "0.10.6",
-		"taggedalgebraic": "0.11.24"
+		"taggedalgebraic": "0.11.24",
+		"unit-threaded": "0.7.55"
 	}
 }

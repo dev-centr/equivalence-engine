@@ -1,0 +1,16 @@
+= 2026-03-27
+:hide-page:
+:navtree-parent: changelog.adoc
+
+== Clarify Winget publishing job
+
+Detailed context for renaming the "Publish Packages" GitHub Actions job to "Publish Winget Package".
+
+=== Context
+
+The Equivalence Engine repository uses several CI jobs to handle publishing across different platforms. Previously, the job for Windows package publishing was named "Publish Packages", which was overly broad and implied it might aggregate other publishing jobs such as "Publish Homebrew".
+
+=== Changes
+
+* Renamed job `publish-pkg` display name from `Publish Packages` to `Publish Winget Package` in `.github/workflows/release.yml`.
+* Aligned naming visually with the sibling "Publish Homebrew" job and documented that both depend independently on `release`.

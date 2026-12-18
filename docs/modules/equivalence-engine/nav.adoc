@@ -1,5 +1,7 @@
 .Equivalence Engine
 * xref:index.adoc[Overview]
+* xref:changelog.adoc[Changelog]
 * xref:installation.adoc[Installation & Setup]
 * xref:usage.adoc[CLI Reference]
+* xref:github-action.adoc[GitHub Action]
 * xref:host-awareness.adoc[Host Awareness]
