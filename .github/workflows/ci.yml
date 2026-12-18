@@ -64,12 +64,12 @@ jobs:
       uses: ./
       with:
         path: _fixture
-        engine-version: ${{ github.sha }}
+        engine-version: v1.4.0
         rules-repo: dev-centr/equivalence-rules-code
         rules-version: main
         library: python/PyQt
         from: '5.15'
         to: '6.0'
-        out-dir: _out
+        in-place: 'true'
     - name: Verify adapted output
-      run: grep "PyQt6" _out/app.py
+      run: grep "PyQt6" _fixture/app.py
